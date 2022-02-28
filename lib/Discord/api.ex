@@ -58,14 +58,19 @@ defmodule Alchemy.Discord.Api do
   end
 
   def image_data(url) do
-    {:ok, HTTPoison.get(url).body |> Base.encode64()}
+    case HTTPoison.get(url) do
+      {:ok, res} -> Base.encode64(res.body)
+      {:error, e} -> {:error, e.reason}
+    end
   end
 
   # Fetches an image, encodes it base64, and then formats it in discord's
   # preferred formatting. Returns {:ok, formatted}, or {:error, why}
   def fetch_avatar(url) do
-    {:ok, data} = image_data(url)
-    {:ok, "data:image/jpeg;base64,#{data}"}
+    case image_data(url) do
+      {:ok, data} -> {:ok, "data:image/jpeg;base64,#{data}"}
+      {:error, e} -> {:error, e.reason}
+    end
   end
 
   ### Private ###
