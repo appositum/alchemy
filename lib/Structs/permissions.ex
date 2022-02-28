@@ -194,9 +194,11 @@ defmodule Alchemy.Permissions do
         {:error, "#{channel_id} is not a channel in this guild"}
 
       _ ->
-        {:ok,
-         (highest_role.permissions ||| channel.overwrite.allow) &&&
-           ~~~channel.overwrite.deny}
+        overwrite =
+          channel.permission_overwrites
+          |> Enum.find(&(&1.id == highest_role.id))
+
+        {:ok, (highest_role.permissions ||| overwrite.allow) &&& ~~~overwrite.deny}
     end
   end
 
