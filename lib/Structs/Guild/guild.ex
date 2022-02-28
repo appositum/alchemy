@@ -281,10 +281,14 @@ defmodule Alchemy.Guild do
   """
   @spec highest_role(t, member) :: role
   def highest_role(guild, member) do
-    guild.roles
-    |> Enum.sort_by(& &1.position)
-    # never null because of the @everyone role 
-    |> Enum.find(&(&1 in member.roles))
+    role =
+      guild.roles
+      # sort high to low, @everyone is position 0
+      |> Enum.sort_by(& &1.position, &>=/2)
+      # member.roles is empty if user only has @everyone
+      |> Enum.find(&(&1.id in member.roles))
+
+    if role == nil, do: Enum.find(guild.roles, &(&1.position == 0)), else: role
   end
 
   defmacrop is_valid_guild_icon_url(type, size) do
